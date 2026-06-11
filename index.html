@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Copa do Mundo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a3d62, #1e90ff);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .quiz-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        button {
+            padding: 15px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(10px);
+        }
+        .next-btn {
+            background: #f1c40f;
+            color: #000;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .progress {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        .result {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🏆 Quiz Copa do Mundo</h1>
+        
+        <div id="quiz">
+            <div class="progress" id="progress">Questão <span id="current">1</span> de 15</div>
+            
+            <div class="question" id="question"></div>
+            
+            <div class="options" id="options"></div>
+            
+            <button class="next-btn" id="next" style="display: none;">Próxima pergunta</button>
+        </div>
+        
+        <div class="result" id="result">
+            <h2>Quiz Finalizado!</h2>
+            <div class="score" id="score">0/15</div>
+            <p id="message"></p>
+            <button onclick="restartQuiz()" style="padding:15px 30px; font-size:1.2em; background:#f1c40f; color:#000; border:none; border-radius:10px; cursor:pointer;">Jogar novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Qual país sediou a primeira Copa do Mundo em 1930?",
+                options: ["Brasil", "Uruguai", "Itália", "França"],
+                answer: 1
+            },
+            {
+                question: "Quantas Copas do Mundo o Brasil já venceu?",
+                options: ["4", "5", "6", "7"],
+                answer: 1
+            },
+            {
+                question: "Em que ano o Brasil sediou a Copa do Mundo pela segunda vez?",
+                options: ["1950", "2010", "2014", "2002"],
+                answer: 2
+            },
+            {
+                question: "Qual jogador é o maior artilheiro da história das Copas do Mundo?",
+                options: ["Pelé", "Miroslav Klose", "Ronaldo", "Kylian Mbappé"],
+                answer: 1
+            },
+            {
+                question: "Qual seleção ganhou a Copa de 2018 na Rússia?",
+                options: ["Croácia", "França", "Bélgica", "Inglaterra"],
+                answer: 1
+            },
+            {
+                question: "Qual é o apelido da seleção argentina?",
+                options: ["La Celeste", "La Albiceleste", "A Canarinho", "Les Bleus"],
+                answer: 1
+            },
+            {
+                question: "Em qual Copa do Mundo o Brasil perdeu a final em casa para o Uruguai?",
+                options: ["1954", "1958", "1950", "1962"],
+                answer: 2
+            },
+            {
+                question: "Qual país venceu a Copa do Mundo de 2002?",
+                options: ["Alemanha", "Brasil", "Turquia", "Argentina"],
+                answer: 3
+            },
+            {
+                question: "Quantas vezes a Itália foi campeã mundial?",
+                options: ["3", "4", "2", "5"],
+                answer: 1
+            },
+            {
+                question: "Quem foi o capitão da seleção brasileira campeã em 2002?",
+                options: ["Cafu", "Ronaldo", "Ronaldinho", "Roberto Carlos"],
+                answer: 0
+            },
+            {
+                question: "Qual é o estádio mais famoso do Brasil, palco da final de 2014?",
+                options: ["Maracanã", "Mineirão", "Arena Corinthians", "Allianz Parque"],
+                answer: 0
+            },
+            {
+                question: "Qual seleção é conhecida como 'La Roja'?",
+                options: ["Espanha", "Portugal", "México", "Colômbia"],
+                answer: 0
+            },
+            {
+                question: "Em que ano a Alemanha foi campeã pela última vez antes de 2014?",
+                options: ["1990", "1974", "1954", "2006"],
+                answer: 0
+            },
+            {
+                question: "Qual jogador marcou o gol do título da França em 1998?",
+                options: ["Zidane", "Henry", "Petit", "Deschamps"],
+                answer: 0
+            },
+            {
+                question: "Quantas Copas do Mundo foram realizadas até 2022?",
+                options: ["21", "22", "20", "23"],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('current').textContent = currentQuestion + 1;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index);
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('next').style.display = 'none';
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(index) {
+            selectedAnswer = index;
+            const buttons = document.querySelectorAll('.options button');
+            
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === questions[currentQuestion].answer) {
+                    btn.style.background = '#2ecc71';
+                }
+                if (i === index && i !== questions[currentQuestion].answer) {
+                    btn.style.background = '#e74c3c';
+                }
+            });
+            
+            if (index === questions[currentQuestion].answer) {
+                score++;
+            }
+            
+            document.getElementById('next').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('score').textContent = `${score}/${questions.length} (${percentage}%)`;
+            
+            const messageEl = document.getElementById('message');
+            if (percentage >= 80) {
+                messageEl.textContent = "Parabéns! Você é um craque da Copa! 🏆";
+            } else if (percentage >= 60) {
+                messageEl.textContent = "Bom trabalho! Você conhece bastante de Copa do Mundo.";
+            } else if (percentage >= 40) {
+                messageEl.textContent = "Não foi ruim. Dá pra melhorar assistindo mais jogos!";
+            } else {
+                messageEl.textContent = "Que tal estudar mais a história da Copa?";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            loadQuestion();
+        }
+
+        document.getElementById('next').addEventListener('click', nextQuestion);
+        loadQuestion();
+    </script>
+</body>
+</html>
